@@ -49,6 +49,27 @@ Default seeded admin credentials (override via `.env`):
 
 ---
 
+## Feature Status
+
+| Feature | Status | Notes |
+|---|---|---|
+| Live Match Centre & Ball Simulator | Complete | Continuous `demo` match, 2.5s deliveries, derived scorecards |
+| WebSocket Fan-Out & Replay | Complete | `/ws?matchId&since`, ascending replay, 50-client tested (`74–76ms`) |
+| Over Predictions & Leaderboard | Complete | `0-5`, `6-10`, `11+` buckets, over-lock, `10`/`3`/`0` scoring |
+| Moderated Fan Chat | Complete | 5 msgs/10s rate limit (`429`), rule + AI moderation (`422`) |
+| Grounded Ask the Match & Commentary | Complete | PostgreSQL-grounded stats, refusal fallback, async commentary |
+| Admin Console & Auth | Complete | bcrypt + JWT, role guards, simulator controls, moderation logs |
+| Bonus Features | Complete | PWA offline cache, wicket alerts, 3 AI highlights, voice Ask AI, Manhattan chart |
+
+---
+
+## AI Usage Log
+
+- **LLM Providers**: Designed for Google Gemini (`gemini-2.5-flash`) primary with Groq (`openai/gpt-oss-20b`) and OpenRouter fallbacks, plus deterministic rule/template fallbacks when keys are absent or rate-limited (`429`).
+- **Development & QA**: Built and audited using Antigravity AI coding assistant for scaffolding, TypeScript/Prisma implementation, test authoring, and pre-hackathon verification (documented in `HACKATHON_AUDIT.md`).
+
+---
+
 ## Required API Contract
 
 | Method / Protocol | Endpoint | Description |
