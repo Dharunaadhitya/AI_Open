@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  fan
+  admin
+}
+
+enum MatchStatus {
+  UPCOMING
+  LIVE
+  INNINGS_BREAK
+  COMPLETED
+}
+
+enum ExtraType {
+  NONE
+  WIDE
+  NO_BALL
+  BYE
+  LEG_BYE
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  role           UserRole        @default(fan)
+  createdAt      DateTime        @default(now())
+  predictions    Prediction[]
+  chatMessages   ChatMessage[]
+  moderationLogs ModerationLog[]
+
+  @@index([email])
+}
+
+model Match {
+  id              String          @id
+  teamAName       String
+  teamAShort      String
+  teamAColor      String          @default("#36C9E8")
+  teamBName       String
+  teamBShort      String
+  teamBColor      String          @default("#C6F36A")
+  tournament      String
+  venue           String
+  status          MatchStatus     @default(LIVE)
+  currentInnings  Int             @default(1)
+  oversPerInnings Int             @default(20)
+  battingTeam     String
+  bowlingTeam     String
+  target          Int?
+  simulatorActive Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  balls           Ball[]
+  predictions     Prediction[]
+  chatMessages    ChatMessage[]
+  moderationLogs  ModerationLog[]
+}
+
+model Ball {
+  id              String    @id @default(cuid())
+  matchId         String
+  innings         Int
+  seq             Int
+  over            Int
+  ball            Int
+  striker         String
+  nonStriker      String
+  bowler          String
+  batsmanRuns     Int       @default(0)
+  extraRuns       Int       @default(0)
+  extraType       ExtraType @default(NONE)
+  totalRuns       Int
+  wicket          Boolean   @default(false)
+  wicketType      String?
+  dismissedPlayer String?
+  isLegal         Boolean   @default(true)
+  commentary      String?
+  createdAt       DateTime  @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+  @@index([matchId, innings, over])
+}
+
+model Prediction {
+  id         String   @id @default(cuid())
+  userId     String
+  matchId    String
+  innings    Int
+  over       Int
+  bucket     String
+  points     Int?
+  actualRuns Int?
+  scored     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, innings, over])
+  @@index([matchId, innings, over])
+  @@index([matchId, userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  text      String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
+
+model ModerationLog {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  text      String
+  reason    String
+  source    String   @default("rule")
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
