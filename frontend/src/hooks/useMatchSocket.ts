@@ -102,9 +102,15 @@ export function useMatchSocket({
       if (unmounted) return;
       setStatus(attempt === 0 ? 'connecting' : 'reconnecting');
 
+      const isLocalHost =
+        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const envWs = import.meta.env.VITE_WS_URL || '';
       const wsBase =
-        import.meta.env.VITE_WS_URL ||
-        `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
+        envWs && (isLocalHost || !envWs.includes('localhost'))
+          ? envWs
+          : isLocalHost
+            ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`
+            : 'wss://krikbuzz-backend-meph.onrender.com';
       const token = getStoredToken();
       const params = new URLSearchParams({
         matchId,

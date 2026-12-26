@@ -8,7 +8,17 @@ import type {
   User,
 } from '../types/cricket';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+const envApi = import.meta.env.VITE_API_URL || '';
+const API_BASE =
+  envApi && (isLocalHost || !envApi.includes('localhost'))
+    ? envApi
+    : isLocalHost
+      ? ''
+      : 'https://krikbuzz-backend-meph.onrender.com';
 
 export function getStoredToken(): string | null {
   return localStorage.getItem('krikbuzz_token');
